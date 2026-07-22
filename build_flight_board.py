@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
 from datetime import date, datetime
 from pathlib import Path
 
@@ -2653,7 +2652,6 @@ def main() -> None:
             f"Scrape window: {data.get('start_date')} → {data.get('end_date')}  "
             f"BCID={data.get('bcid')}"
         )
-    subprocess.run(["open", str(OUT)], check=False)
 
 
 if __name__ == "__main__":

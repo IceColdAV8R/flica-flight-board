@@ -1,0 +1,24 @@
+.env
+__pycache__/
+*.pyc
+all_bases_sorted.html
+raw-*.html
+pduserinput*.html
+mainmenu*.html
+sort_dialog.html
+pairings-all-bases-last3days.json
+pairings-*-*JUL.json
+pairings-20JUL.json
+scrape_meta.json
+.DS_Store
+# local packaging / secrets
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.DS_Store
+all_bases_sorted.html
+*.log
+.venv/
+venv/

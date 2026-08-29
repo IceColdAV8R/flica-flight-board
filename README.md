@@ -23,10 +23,16 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env   # add FLICA_USER_ID and FLICA_PASSWORD
+# Scraper is OFF by default — set FLICA_SCRAPER_ENABLED=1 in .env to scrape
 python3 scrape_pairings.py
 python3 build_flight_board.py
 # open flight-board.html  (also copies to index.html for Pages if you re-publish)
 ```
+
+### Pause / resume scraping
+
+`scrape_pairings.py` exits immediately unless `FLICA_SCRAPER_ENABLED=1` (env or `.env`).
+Leave it unset/`0` to keep cron or manual runs from hitting FLICA.
 
 ## Publish updates to GitHub Pages
 

@@ -12,6 +12,9 @@ Steps (per current instructions):
   5. Parse HTML → pairings-all-bases.json
 
 Credentials: FLICA_USER_ID / FLICA_PASSWORD env vars, or defaults for local use.
+
+Kill switch: scraping is OFF by default. Set FLICA_SCRAPER_ENABLED=1 in .env
+(or export it) to resume. Remove/set to 0 to pause again without deleting cron.
 """
 
 from __future__ import annotations
@@ -32,6 +35,30 @@ import requests
 from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parent
+
+# Temporarily off — cron/manual runs exit immediately until re-enabled via env.
+_SCRAPER_ENABLED_DEFAULT = False
+
+
+def scraper_enabled() -> bool:
+    """Return whether FLICA scraping should run.
+
+    FLICA_SCRAPER_ENABLED overrides the in-code default:
+      1/true/yes/on  → run
+      0/false/no/off → skip
+      unset          → _SCRAPER_ENABLED_DEFAULT (currently False)
+    """
+    raw = (
+        os.environ.get("FLICA_SCRAPER_ENABLED")
+        or _parse_env_file(ROOT / ".env").get("FLICA_SCRAPER_ENABLED")
+        or _parse_env_file(Path.cwd() / ".env").get("FLICA_SCRAPER_ENABLED")
+        or ""
+    ).strip().lower()
+    if raw in ("1", "true", "yes", "on"):
+        return True
+    if raw in ("0", "false", "no", "off"):
+        return False
+    return _SCRAPER_ENABLED_DEFAULT
 
 
 def _parse_env_file(path: Path) -> dict[str, str]:
@@ -433,6 +460,17 @@ def parse_pairings(html: str) -> list[Pairing]:
 
 def main() -> int:
     global USER_ID, PASSWORD
+
+    if not scraper_enabled():
+        print(
+            "FLICA scraper is OFF (FLICA_SCRAPER_ENABLED not set to 1).\n"
+            "No login or network requests were made.\n"
+            "To resume: set FLICA_SCRAPER_ENABLED=1 in .env (or export it), "
+            "then re-run.",
+            file=sys.stderr,
+        )
+        return 0
+
     USER_ID, PASSWORD, env_used = load_credentials()
 
     if not USER_ID or not PASSWORD:
